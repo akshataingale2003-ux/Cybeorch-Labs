@@ -10,7 +10,51 @@ $navActive = 'solutions';
 
 $solutionAreas = [
     [
-        'title' => 'Event platforms',
+        'title' => 'Custom Software & Enterprise Systems',
+        'icon'  => 'fa-code',
+        'desc'  => 'ERP, CRM, admin panels, internal operations platforms, and business-specific software built for scale and security.',
+        'bullets' => [
+            'ERP / CRM / admin dashboards',
+            'Workflow & approval automation',
+            'Role-based access & audit trails',
+            'API integrations & reporting',
+        ],
+    ],
+    [
+        'title' => 'AI Solutions & Automation',
+        'icon'  => 'fa-robot',
+        'desc'  => 'AI chatbots, intelligent agents, document processing, analytics dashboards, and business workflow automation.',
+        'bullets' => [
+            'Customer support AI assistants',
+            'Document verification & search',
+            'Sales & CRM automation',
+            'Analytics & anomaly detection',
+        ],
+    ],
+    [
+        'title' => 'Blockchain & Web3 Platforms',
+        'icon'  => 'fa-link',
+        'desc'  => 'Smart contracts, tokenization, wallets, exchanges, RWA platforms, and blockchain + AI integrations.',
+        'bullets' => [
+            'Smart contract development',
+            'Token & wallet systems',
+            'DeFi & exchange platforms',
+            'Enterprise blockchain + AI',
+        ],
+    ],
+    [
+        'title' => 'Robotics, IoT & Smart Automation',
+        'icon'  => 'fa-microchip',
+        'desc'  => 'IoT monitoring dashboards, sensor analytics, fleet tracking, smart access systems, and industrial automation software.',
+        'bullets' => [
+            'Sensor data analytics platforms',
+            'Equipment & fleet monitoring',
+            'Smart access & attendance',
+            'Energy & device telemetry',
+        ],
+    ],
+    [
+        'title' => 'Event Platforms',
         'icon'  => 'fa-calendar-check',
         'desc'  => 'End-to-end digital infrastructure for conferences, expos, and hybrid experiences—from registration to live streaming and analytics.',
         'bullets' => [
@@ -76,20 +120,20 @@ $solutionAreas = [
         ],
     ],
     [
-        'title' => 'Education Technology',
+        'title' => 'B2B EdTech & Enterprise Learning Platforms',
         'icon'  => 'fa-graduation-cap',
-        'desc'  => 'LMS features, cohort learning, assessments, and content delivery aligned with how institutions and creators teach online.',
+        'desc'  => 'LMS platforms, institutional learning systems, digital content delivery, and enterprise learning infrastructure for education institutions and corporate clients.',
         'bullets' => [
-            'Courses, modules, & progress',
-            'Live cohorts & assignments',
-            'Certificates & outcomes',
-            'B2B institution & B2C learner flows',
+            'LMS & course management modules',
+            'Institutional admin & reporting',
+            'Digital content delivery platforms',
+            'B2B education technology integrations',
         ],
     ],
     [
-        'title' => 'Eva1 Solution',
+        'title' => 'Eva One Solution',
         'icon'  => 'fa-wand-magic-sparkles',
-        'desc'  => 'Eva! brings guided assistance, smart automation, and conversational experiences into your product—designed with security, clarity, and your brand voice in mind. Coming soon.',
+        'desc'  => 'Eva One brings guided assistance, smart automation, and conversational experiences into your product—designed with security, clarity, and your brand voice in mind. Coming soon.',
         'upcoming' => true,
         'bullets' => [
             'Guided onboarding & contextual help',
@@ -110,14 +154,16 @@ $solutionAreas = [
         ],
     ],
 ];
+$pageTitle = 'Industry Solutions | AI, Enterprise Platforms & Digital Transformation | CYBEORCH';
+$metaDescription = 'CYBEORCH industry solutions for enterprise software, AI-powered automation, FinTech, healthcare, SaaS, e-commerce, robotics, and digital transformation at scale.';
+$canonicalUrl = 'https://cybeorch.com/solutions.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <?php renderStandardViewport(); ?>
-<title>CYBEORCH Solutions</title>
-<meta name="description" content="CYBEORCH builds event platforms, EV ecosystems, FinTech, healthcare systems, e-commerce, SaaS, EdTech, Eva! Solution, and startup MVPs.">
+<?php renderPublicSeoMeta(); ?>
 <?php renderPublicPageHead(); ?>
 <style>
 :root{--cyber-dark:#050b18;--cyber-navy:#0a1628;--cyber-accent:#00d4ff;--cyber-green:#00ff88;--cyber-yellow:#ffd166;--cyber-text:#e0e8f0;--cyber-muted:#7a8fa6;--cyber-border:rgba(0,212,255,0.2);--cyber-orange:#ff6b35;--cyber-card:rgba(10,22,40,0.95);}
@@ -157,21 +203,23 @@ a{text-decoration:none}
 
 <header class="section text-center pb-0">
   <div class="container">
-    <h1 class="hero-title"><span class="accent">CYBEORCH</span> Solutions</h1>
-    <p class="hero-copy">Product and platform engineering across domains we ship regularly: regulated workflows, marketplaces, learning systems, and investor-ready MVPs—secured and built to scale with your roadmap.</p>
+    <h1 class="hero-title"><span class="accent">CYBEORCH</span> Solutions<span class="visually-hidden"> — Industry and Enterprise Software, AI and Digital Transformation Solutions</span></h1>
+    <div class="divider mx-auto"></div>
+    <p class="hero-copy">CYBEORCH designs, builds, and scales industry and enterprise solutions for ambitious organizations — custom software, AI automation implementation, blockchain platforms, robotics systems, and secure digital infrastructure delivered with architecture discipline, security, and measurable business outcomes. See our <a href="<?= url('services.php') ?>" style="color:var(--cyber-accent)">software development services</a> or <a href="<?= url('contact.php') ?>" style="color:var(--cyber-accent)">contact our team</a>.</p>
   </div>
 </header>
 
-<main>
-  <section class="section pt-4" id="solution-areas">
+<main id="main-content">
+  <section class="section pt-4" id="solution-areas" aria-labelledby="solution-areas-heading">
     <div class="container">
+      <?php renderSeoVisuallyHiddenH2('Solution areas'); ?>
       <div class="row g-4">
         <?php foreach ($solutionAreas as $area):
             $isUpcoming = !empty($area['upcoming']);
             $cardClass = 'solution-card h-100' . ($isUpcoming ? ' solution-card--upcoming' : '');
         ?>
         <div class="col-md-6 col-lg-4 fade-in">
-          <div class="<?= htmlspecialchars($cardClass) ?>">
+          <article class="<?= htmlspecialchars($cardClass) ?>">
             <?php if ($isUpcoming): ?>
             <span class="solution-badge-upcoming">Upcoming</span>
             <?php endif; ?>
@@ -185,7 +233,7 @@ a{text-decoration:none}
               <li><?= htmlspecialchars($b) ?></li>
               <?php endforeach; ?>
             </ul>
-          </div>
+          </article>
         </div>
         <?php endforeach; ?>
       </div>

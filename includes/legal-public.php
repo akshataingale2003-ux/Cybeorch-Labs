@@ -42,29 +42,37 @@ function renderLegalPublicFooter(): void
     renderPublicFooter();
 }
 
-function renderLegalPublicPageStart(string $pageTitle, string $metaDescription = '', string $navActive = ''): void
+function renderLegalPublicPageStart(string $pageTitle = '', string $metaDescription = '', string $navActive = ''): void
 {
     $GLOBALS['legalNavActive'] = $navActive;
+
+    if (!isset($GLOBALS['pageTitle']) || trim((string) $GLOBALS['pageTitle']) === '') {
+        $GLOBALS['pageTitle'] = $pageTitle !== '' ? $pageTitle : publicSeoDefaultTitle();
+    }
+    if (!isset($GLOBALS['metaDescription']) || trim((string) $GLOBALS['metaDescription']) === '') {
+        if ($metaDescription !== '') {
+            $GLOBALS['metaDescription'] = $metaDescription;
+        }
+    }
     ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <?php renderStandardViewport(); ?>
-<title><?= htmlspecialchars($pageTitle) ?> &ndash; <?= htmlspecialchars(SITE_NAME) ?></title>
-<?php if ($metaDescription !== ''): ?>
-<meta name="description" content="<?= htmlspecialchars($metaDescription) ?>">
-<?php endif; ?>
+<?php renderPublicSeoMeta(); ?>
 <?php renderPublicPageHead(); renderLegalPublicStyles(); ?>
 </head>
 <body>
 <?php
     $navActive = $GLOBALS['legalNavActive'] ?? '';
     require __DIR__ . '/public-navbar.php';
+    echo '<main id="main-content">' . "\n";
 }
 
 function renderLegalPublicPageEnd(): void
 {
+    echo '</main>' . "\n";
     renderLegalPublicFooter();
     renderSiteScripts(true);
     echo '</body></html>';

@@ -7,14 +7,17 @@ ob_start();
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/popup-registration.php';
 
+rejectWhenPublicAuthDisabled(true);
+
 startSession();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     otpJsonResponse(['success' => false, 'message' => 'Method not allowed.'], 405);
 }
 
-if (!verifyCSRF($_POST['csrf_token'] ?? '')) {
-    otpJsonResponse(['success' => false, 'message' => 'Invalid session. Refresh the page.'], 403);
+$csrfCheck = verifyCsrfForOtpApi((string) ($_POST['csrf_token'] ?? ''));
+if (!$csrfCheck['ok']) {
+    otpJsonResponse($csrfCheck['payload'], $csrfCheck['http_code']);
 }
 
 if (trim((string) ($_POST['company_url'] ?? '')) !== '') {

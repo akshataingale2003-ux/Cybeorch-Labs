@@ -1,13 +1,23 @@
 /**
- * CYBEORCH — Registration with Email OTP (popup AJAX or register page POST)
+ * CYBEORCH — Registration with Email OTP (re-initializable for dynamic popup).
  */
-(function () {
+window.initCybeorchRegistrationOtp = function initCybeorchRegistrationOtp() {
   'use strict';
 
   var form = document.getElementById('registerForm') || document.getElementById('cybeorchRegForm');
   if (!form) return;
+  if (form.dataset.otpBound === '1') return;
+  form.dataset.otpBound = '1';
 
-  var overlay = document.getElementById('cybeorchRegOverlay');
+  var sendUrl = form.getAttribute('data-send-url');
+  var verifyUrl = form.getAttribute('data-verify-url');
+  var registerUrl = form.getAttribute('data-register-url');
+  if (!sendUrl || !verifyUrl || !registerUrl) {
+    console.error('Registration form missing API URLs.');
+    return;
+  }
+
+  var overlay = document.getElementById('authRegModal') || document.getElementById('cybeorchRegOverlay');
   var authRegModal = document.getElementById('authRegModal');
   var useQuickRedirect = document.body.getAttribute('data-registration-inline') === '1'
     || (document.body.classList.contains('auth-page') && !authRegModal)
@@ -15,9 +25,18 @@
   var alertBox = document.getElementById('cybeorchRegAjaxAlert');
   var csrf = (form.querySelector('[name="csrf_token"]') || {}).value || '';
 
-  var sendUrl = form.getAttribute('data-send-url') || 'send_otp.php';
-  var verifyUrl = form.getAttribute('data-verify-url') || 'verify_otp.php';
-  var registerUrl = form.getAttribute('data-register-url') || '';
+  function getCsrf() {
+    var el = form.querySelector('[name="csrf_token"]');
+    return ((el && el.value) || csrf || '').trim();
+  }
+
+  function setCsrf(token) {
+    if (!token) return;
+    csrf = token;
+    var el = form.querySelector('[name="csrf_token"]');
+    if (el) el.value = token;
+  }
+
   var successUrl = form.getAttribute('data-success-url') || 'index.php?registered=1';
   var submitMode = form.getAttribute('data-submit-mode') || (registerUrl ? 'ajax' : 'post');
 
@@ -33,15 +52,24 @@
   var btnResend = document.getElementById('cybeorchBtnResendOtp');
   var btnRegister = document.getElementById('cybeorchRegSubmit');
   var timerEl = document.getElementById('cybeorchOtpTimer');
+  var referralEl = document.getElementById('regReferralCode');
+  var referralHint = document.getElementById('regReferralHint');
+  var validateReferralUrl = (window.CYBEORCH_REG_POPUP && window.CYBEORCH_REG_POPUP.validateReferralUrl) || 'api/validate-referral.php';
 
   var otpVerified = false;
   var expiresAt = 0;
   var timerId = null;
 
+  function setRegStep(step) {
+    if (window.CybeorchAuthReg && typeof window.CybeorchAuthReg.setStep === 'function') {
+      window.CybeorchAuthReg.setStep(step);
+    }
+  }
+
   function setAlert(type, message) {
     if (!alertBox) return;
     alertBox.hidden = false;
-    if (document.body.classList.contains('auth-page')) {
+    if (document.body.classList.contains('auth-page') || alertBox.closest('.auth-reg-modal-overlay')) {
       alertBox.className = 'alert alert-' + type;
     } else {
       alertBox.className = 'cybeorch-reg-alert cybeorch-reg-alert-' + type;
@@ -55,13 +83,39 @@
     if (alertBox) alertBox.hidden = true;
   }
 
+  function isSignupRegistrationComplete() {
+    return form.getAttribute('data-registration-complete') === '1';
+  }
+
+  function bindSignupLegalLinks() {
+    var footer = document.getElementById('authSignupLegalFooter')
+      || form.closest('.auth-split-main') && form.closest('.auth-split-main').querySelector('.auth-card-footer');
+    if (!footer || footer.dataset.legalBound === '1') return;
+    footer.dataset.legalBound = '1';
+
+    function blockSignupLegalAccess(e) {
+      var btn = e.target.closest('[data-auth-legal-signup-locked]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (isSignupRegistrationComplete()) return;
+      setAlert('info', 'Please complete registration before viewing the Terms & Conditions or Privacy Policy.');
+    }
+
+    footer.addEventListener('click', blockSignupLegalAccess);
+    footer.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      blockSignupLegalAccess(e);
+    });
+  }
+
   function contactValue() {
     return (mobileEl && mobileEl.value) || '';
   }
 
   function formFields() {
     return {
-      csrf_token: csrf,
+      csrf_token: getCsrf(),
       company_url: '',
       full_name: (nameEl && nameEl.value) || '',
       email: (emailEl && emailEl.value) || '',
@@ -75,7 +129,8 @@
     btn.disabled = on;
   }
 
-  function postJson(url, data) {
+  function postJson(url, data, allowCsrfRetry) {
+    allowCsrfRetry = allowCsrfRetry !== false;
     var body = new FormData();
     Object.keys(data).forEach(function (k) {
       if (data[k] !== undefined && data[k] !== null) body.append(k, data[k]);
@@ -93,6 +148,13 @@
         } catch (e) {
           throw new Error('Invalid server response. Check SMTP/PHP errors.');
         }
+        if (json && json.csrf_refresh && json.csrf_token) {
+          setCsrf(json.csrf_token);
+          if (allowCsrfRetry) {
+            var retryData = Object.assign({}, data, { csrf_token: json.csrf_token });
+            return postJson(url, retryData, false);
+          }
+        }
         if (!res.ok && json && json.message) {
           throw new Error(json.message);
         }
@@ -101,35 +163,99 @@
     });
   }
 
+  function normalizeReferralInput(el) {
+    if (!el) return '';
+    var v = (el.value || '').toUpperCase().replace(/\s+/g, '').replace(/[^A-Z0-9]/g, '');
+    el.value = v.slice(0, 20);
+    return el.value;
+  }
+
+  function setReferralHint(state, message) {
+    if (!referralHint) return;
+    referralHint.classList.remove('is-valid', 'is-invalid');
+    if (state) referralHint.classList.add(state);
+    if (message) referralHint.textContent = message;
+  }
+
+  function validateReferralCodeAsync() {
+    if (!referralEl) return Promise.resolve(true);
+    var code = normalizeReferralInput(referralEl);
+    if (!code) {
+      referralEl.classList.remove('is-valid', 'is-invalid');
+      setReferralHint('', "Enter a friend's code — they earn NxL when you join.");
+      return Promise.resolve(true);
+    }
+    return postJson(validateReferralUrl, {
+      csrf_token: getCsrf(),
+      referral_code: code,
+      email: (emailEl && emailEl.value.trim()) || ''
+    }).then(function (data) {
+      if (data.valid) {
+        referralEl.classList.add('is-valid');
+        referralEl.classList.remove('is-invalid');
+        setReferralHint('is-valid', data.message || 'Referral code looks good.');
+        return true;
+      }
+      referralEl.classList.add('is-invalid');
+      referralEl.classList.remove('is-valid');
+      setReferralHint('is-invalid', data.message || 'Invalid referral code.');
+      return false;
+    }).catch(function () {
+      return true;
+    });
+  }
+
+  function bindReferralField() {
+    if (!referralEl || referralEl.dataset.bound === '1') return;
+    referralEl.dataset.bound = '1';
+    referralEl.addEventListener('input', function () {
+      normalizeReferralInput(referralEl);
+      referralEl.classList.remove('is-valid', 'is-invalid');
+      setReferralHint('', '');
+    });
+    referralEl.addEventListener('blur', function () {
+      validateReferralCodeAsync();
+    });
+  }
+
+  function setRegisterSubmitEnabled(on) {
+    if (!btnRegister) return;
+    btnRegister.disabled = !on;
+    if (on) {
+      btnRegister.removeAttribute('aria-disabled');
+    } else {
+      btnRegister.setAttribute('aria-disabled', 'true');
+    }
+  }
+
   function setAfterOtpEnabled(on) {
     if (afterOtpWrap) {
       afterOtpWrap.classList.toggle('is-ready', on);
     }
-    [passwordEl, confirmEl, btnRegister].forEach(function (el) {
+    [passwordEl, confirmEl].forEach(function (el) {
       if (!el) return;
       el.disabled = !on;
-      if (el === passwordEl || el === confirmEl) {
-        if (on) el.setAttribute('required', 'required');
-        else el.removeAttribute('required');
+      if (on) {
+        el.setAttribute('required', 'required');
+      } else {
+        el.removeAttribute('required');
       }
     });
+    setRegisterSubmitEnabled(on);
     var terms = document.getElementById('terms');
-    var referral = document.getElementById('referral_code');
     if (terms) terms.disabled = !on;
-    if (referral) referral.disabled = !on;
+    if (on) setRegStep('password');
   }
 
   function updateRegisterState() {
     setAfterOtpEnabled(otpVerified);
-    if (!btnRegister) return;
-    btnRegister.disabled = !otpVerified;
-    btnRegister.setAttribute('aria-disabled', otpVerified ? 'false' : 'true');
   }
 
   function resetVerification() {
     otpVerified = false;
     updateRegisterState();
     if (btnVerify) btnVerify.disabled = false;
+    setRegStep('profile');
   }
 
   function startTimer(ts) {
@@ -174,8 +300,8 @@
     var name = (nameEl && nameEl.value.trim()) || '';
     var email = (emailEl && emailEl.value.trim()) || '';
     var mobile = contactValue().trim();
-    if (name.length < 3) {
-      setAlert('error', 'Please enter your full name (at least 3 characters).');
+    if (name.length < 2) {
+      setAlert('error', 'Please enter your full name.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -195,15 +321,14 @@
 
     postJson(sendUrl, payload)
       .then(function (data) {
-        if (!data.success) {
-          setAlert('error', data.message || 'Could not send OTP.');
+        if (!data.success || !data.email_sent) {
+          setAlert('error', data.message || 'Failed to send OTP email. Please try again.');
           return;
         }
-        setAlert('success', data.message || 'OTP sent to your email.');
+        setAlert('success', data.message || 'OTP Sent Successfully');
+        setRegStep('otp');
         if (data.expires_at) startTimer(data.expires_at);
-        if (timerEl && !data.expires_at) {
-          timerEl.textContent = 'Check your email inbox and Spam/Junk folder.';
-        }
+        if (timerEl) timerEl.textContent = 'Check your inbox and Spam/Junk folder.';
         if (otpEl) {
           otpEl.focus();
           otpEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -248,6 +373,7 @@
       })
       .finally(function () {
         setLoading(btnVerify, false);
+        if (otpVerified) setRegisterSubmitEnabled(true);
       });
   }
 
@@ -262,37 +388,46 @@
     clearAlert();
     setLoading(btnRegister, true);
 
-    var payload = Object.assign(formFields(), {
-      password: (passwordEl && passwordEl.value) || '',
-      confirm_password: (confirmEl && confirmEl.value) || '',
-      referral_code: ((form.querySelector('[name="referral_code"]') || {}).value || ''),
-      agree_terms: '1'
-    });
-
-    postJson(registerUrl, payload)
-      .then(function (data) {
-        if (!data.success) {
-          setAlert('error', data.message || 'Registration failed.');
-          return;
-        }
-        setAlert('success', data.message || 'Registration successful.');
-        if (useQuickRedirect) {
-          window.location.href = data.redirect || successUrl;
-          return;
-        }
-        if (overlay) overlay.classList.add('cybeorch-reg-closing');
-        document.body.classList.remove('cybeorch-registration-locked');
-        setTimeout(function () {
-          if (overlay) overlay.remove();
-          window.location.href = data.redirect || successUrl;
-        }, 1200);
-      })
-      .catch(function (err) {
-        setAlert('error', err.message || 'Registration failed.');
-      })
-      .finally(function () {
+    validateReferralCodeAsync().then(function (refOk) {
+      if (!refOk) {
         setLoading(btnRegister, false);
+        setAlert('error', 'Please fix the referral code or leave it blank.');
+        return;
+      }
+
+      var payload = Object.assign(formFields(), {
+        password: (passwordEl && passwordEl.value) || '',
+        confirm_password: (confirmEl && confirmEl.value) || '',
+        referral_code: normalizeReferralInput(referralEl),
+        agree_terms: '1'
       });
+
+      postJson(registerUrl, payload)
+        .then(function (data) {
+          if (!data.success) {
+            setAlert('error', data.message || 'Registration failed.');
+            return;
+          }
+          form.setAttribute('data-registration-complete', '1');
+          setAlert('success', data.message || 'Registration successful.');
+          if (useQuickRedirect) {
+            window.location.href = data.redirect || successUrl;
+            return;
+          }
+          if (overlay) overlay.classList.add('auth-reg-modal-closing');
+          document.body.classList.remove('cybeorch-registration-locked', 'auth-reg-locked');
+          setTimeout(function () {
+            if (overlay) overlay.remove();
+            window.location.href = data.redirect || successUrl;
+          }, 1200);
+        })
+        .catch(function (err) {
+          setAlert('error', err.message || 'Registration failed.');
+        })
+        .finally(function () {
+          setLoading(btnRegister, false);
+        });
+    });
   }
 
   function onRegisterPost(e) {
@@ -331,5 +466,9 @@
     });
   }
 
+  bindSignupLegalLinks();
+  bindReferralField();
+
+  setRegStep('profile');
   updateRegisterState();
-})();
+};

@@ -5,13 +5,16 @@ require_once __DIR__ . '/includes/legal-public.php';
 
 startSession();
 
-$pageTitle = 'Refund Policy';
-renderLegalPublicPageStart($pageTitle, 'CYBEORCH LAB refund policy for webinars, bootcamps, and paid programs.');
+$pageTitle = 'Refund Policy | CYBEORCH Labs Webinars & Bootcamps';
+$metaDescription = 'Review the CYBEORCH Labs refund policy for paid webinars, bootcamps, and other training or platform programs.';
+$canonicalUrl = 'https://cybeorch.com/refund.php';
+renderLegalPublicPageStart('', '', '');
 ?>
 
 <header class="page-hero">
   <div class="container">
     <h1>Refund <span class="accent">Policy</span></h1>
+    <div class="divider mx-auto"></div>
     <p>Clear guidelines on cancellations, refunds, and credit options.</p>
   </div>
 </header>
@@ -22,7 +25,7 @@ renderLegalPublicPageStart($pageTitle, 'CYBEORCH LAB refund policy for webinars,
       <p class="legal-updated">Last updated: <?= date('F j, Y') ?></p>
 
       <h2>1. Overview</h2>
-      <p>CYBEORCH LAB aims to deliver high-quality cybersecurity education. This policy explains when refunds may be issued for paid webinars, bootcamps, and related services purchased on our platform.</p>
+      <p><?= brandMark() ?> aims to deliver high-quality cybersecurity education. This policy explains when refunds may be issued for paid webinars, bootcamps, and related services purchased on our platform.</p>
 
       <h2>2. Eligibility</h2>
       <ul>
@@ -47,10 +50,10 @@ renderLegalPublicPageStart($pageTitle, 'CYBEORCH LAB refund policy for webinars,
       <p>Approved refunds are initiated within 7&ndash;10 business days. Depending on your bank or payment provider, funds may take additional time to appear in your account.</p>
 
       <h2>6. Wallet credit</h2>
-      <p>At our discretion, we may offer platform wallet credit instead of a cash refund. Wallet credit can be applied to future enrollments on CYBEORCH LAB.</p>
+      <p>At our discretion, we may offer platform wallet credit instead of a cash refund. Wallet credit can be applied to future enrollments on <?= brandMark() ?>.</p>
 
       <h2>7. Contact</h2>
-      <p>Questions about this policy? <a href="<?= url('contact.php') ?>" style="color:var(--cyber-accent)">Contact Us</a>.</p>
+      <p>Questions about this policy? <a href="<?= url('contact.php') ?>" style="color:var(--cyber-accent)">Contact Us</a>, read our <a href="<?= url('terms.php') ?>" style="color:var(--cyber-accent)">Terms of Service</a>, or visit the <a href="<?= url('supportdesk.php') ?>" style="color:var(--cyber-accent)">Support Desk</a>.</p>
     </div>
   </div>
 </section>

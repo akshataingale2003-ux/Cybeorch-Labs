@@ -6,15 +6,16 @@ require_once __DIR__ . '/includes/public-footer.php';
 
 startSession();
 
-$pageTitle = 'Careers';
+$pageTitle = 'Careers at CYBEORCH Labs | Startup Roles & Tech Opportunities';
+$metaDescription = 'Explore careers at CYBEORCH Labs — startup roles, consulting opportunities, college collaborations, and paths for technology professionals.';
+$canonicalUrl = 'https://cybeorch.com/careers.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <?php renderStandardViewport(); ?>
-<title><?= htmlspecialchars($pageTitle) ?> – CYBEORCH LAB</title>
-<meta name="description" content="Explore careers at CYBEORCH — startup roles, consulting opportunities, and college collaborations.">
+<?php renderPublicSeoMeta(); ?>
 <?php renderPublicPageHead(); ?>
 <style>
 :root{--cyber-dark:#050b18;--cyber-accent:#00d4ff;--cyber-green:#00ff88;--cyber-text:#e0e8f0;--cyber-muted:#7a8fa6;--cyber-border:rgba(0,212,255,0.2);--cyber-card:rgba(15,52,96,0.4);}
@@ -52,7 +53,7 @@ a{text-decoration:none}
   </div>
 </header>
 
-<main>
+<main id="main-content">
   <section class="section pt-0" id="startup">
     <div class="container">
       <div class="career-card">
@@ -96,7 +97,7 @@ a{text-decoration:none}
       <div class="career-card">
         <i class="fas fa-university"></i>
         <h2>College Collaborations</h2>
-        <p>Partner with CYBEORCH Academy as a campus ambassador, training coordinator, or workshop facilitator. Bring industry-ready cybersecurity programs to your institution.</p>
+        <p>Partner with CYBEORCH Academy as a campus ambassador, software development company coordinator, or workshop facilitator. Bring industry-ready cybersecurity programs to your institution.</p>
         <h3>Opportunities</h3>
         <ul class="career-list">
           <li>Campus Ambassador Program</li>

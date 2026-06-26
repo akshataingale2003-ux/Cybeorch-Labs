@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /api/
+Disallow: /includes/
+Disallow: /scripts/
+Disallow: /dashboard.php
+Disallow: /login.php
+Disallow: /signup.php
+Disallow: /forgot-password.php
+Disallow: /reset-password.php
+Disallow: /checkout.php
+Disallow: /registration-success.php
+Disallow: /payment-success.php
+Disallow: /webinar-registration-confirm.php
+Disallow: /ticket.php
+Disallow: /verify_otp.php
+Disallow: /company-profile-download.php
+Disallow: /setup-smtp.php
+
+Sitemap: https://cybeorch.com/sitemap.xml

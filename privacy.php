@@ -5,14 +5,16 @@ require_once __DIR__ . '/includes/legal-public.php';
 
 startSession();
 
-$pageTitle = 'Privacy Policy';
-renderLegalPublicPageStart($pageTitle, 'How CYBEORCH LAB collects, uses, and protects your personal data.');
+$pageTitle = 'Privacy Policy | CYBEORCH Labs';
+$metaDescription = 'Learn how CYBEORCH Labs collects, uses, stores, and protects your personal data across webinars, bootcamps, and platform services.';
+$canonicalUrl = 'https://cybeorch.com/privacy.php';
+renderLegalPublicPageStart('', '', '');
 ?>
 
 <header class="page-hero">
   <div class="container">
     <h1>Privacy <span class="accent">Policy</span></h1>
-    <p>How we handle your information when you use CYBEORCH LAB.</p>
+    <p>How we handle your information when you use <?= brandMark() ?>.</p>
   </div>
 </header>
 
@@ -59,7 +61,7 @@ renderLegalPublicPageStart($pageTitle, 'How CYBEORCH LAB collects, uses, and pro
       <p>We may update this policy from time to time. Continued use of the platform after changes constitutes acceptance of the updated policy.</p>
 
       <h2>9. Contact</h2>
-      <p>For privacy questions, <a href="<?= url('contact.php') ?>" style="color:var(--cyber-accent)">Contact Us</a>.</p>
+      <p>For privacy questions, <a href="<?= url('contact.php') ?>" style="color:var(--cyber-accent)">Contact Us</a> or review our <a href="<?= url('terms.php') ?>" style="color:var(--cyber-accent)">Terms of Service</a>.</p>
     </div>
   </div>
 </section>

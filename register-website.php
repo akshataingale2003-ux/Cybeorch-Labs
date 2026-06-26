@@ -11,14 +11,17 @@ ob_start();
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/popup-registration.php';
 
+rejectWhenPublicAuthDisabled(true);
+
 startSession();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     otpJsonResponse(['success' => false, 'message' => 'Method not allowed.'], 405);
 }
 
-if (!verifyCSRF($_POST['csrf_token'] ?? '')) {
-    otpJsonResponse(['success' => false, 'message' => 'Invalid session. Refresh the page.'], 403);
+$csrfCheck = verifyCsrfForOtpApi((string) ($_POST['csrf_token'] ?? ''));
+if (!$csrfCheck['ok']) {
+    otpJsonResponse($csrfCheck['payload'], $csrfCheck['http_code']);
 }
 
 if (trim((string) ($_POST['company_url'] ?? '')) !== '') {
@@ -27,10 +30,18 @@ if (trim((string) ($_POST['company_url'] ?? '')) !== '') {
 
 try {
     $r = completeVerifiedRegistration();
+    if (function_exists('logSessionDebug')) {
+        logSessionDebug('register_website_request', [
+            'success'         => (bool) ($r['success'] ?? false),
+            'redirect'        => $r['redirect'] ?? '',
+            'session_user_id' => $_SESSION['user_id'] ?? null,
+            'session_id'      => session_status() === PHP_SESSION_ACTIVE ? session_id() : '',
+        ]);
+    }
     otpJsonResponse([
         'success'  => $r['success'],
         'message'  => $r['message'],
-        'redirect' => $r['redirect'] ?? absoluteUrl('dashboard.php'),
+        'redirect' => $r['redirect'] ?? absoluteUrl(signupSuccessRedirectPath()),
     ]);
 } catch (Throwable $e) {
     otpJsonResponse(['success' => false, 'message' => 'Server error. Try again.'], 500);

@@ -54,7 +54,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$closed) {
 $replies = getTicketReplies($tid);
 $ticket  = getTicketById($tid);
 
-renderLegalPublicPageStart('Ticket ' . $ticket['ticket_no'], '', 'support-desk');
+$pageTitle = 'Support Ticket ' . $ticket['ticket_no'] . ' | CYBEORCH Labs';
+$metaDescription = 'View and reply to CYBEORCH Labs support ticket ' . $ticket['ticket_no'] . '. Track status and communicate with the support team.';
+$canonicalUrl = publicSeoCanonicalPath('ticket.php', ['no' => $no]);
+$robotsMeta = 'noindex, nofollow';
+renderLegalPublicPageStart('', '', 'support-desk');
 renderSupportDeskStyles();
 ?>
 

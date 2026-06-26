@@ -80,16 +80,19 @@ if ($dbOk && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'track_ticket') {
         $no = strtoupper(trim($_POST['ticket_no'] ?? ''));
         $email = trim($_POST['email'] ?? '');
-        $trackTicket = getTicketByNo($no);
-        if (!$trackTicket || !verifyTicketAccess($trackTicket, $email)) {
+        $found = getTicketByNo($no);
+        if (!$found || !verifyTicketAccess($found, $email)) {
             redirectWith('supportdesk.php#track', 'error', 'Ticket not found or email mismatch.');
         }
+        header('Location: ' . url('supportdesk.php?ticket=' . rawurlencode($no) . '&email=' . rawurlencode($email) . '#track'));
+        exit;
     }
 }
 
 if ($dbOk && !empty($_GET['ticket'])) {
+    $trackEmail = trim((string) ($_GET['email'] ?? $prefillEmail));
     $trackTicket = getTicketByNo((string) $_GET['ticket']);
-    if ($trackTicket && !verifyTicketAccess($trackTicket, $prefillEmail)) {
+    if ($trackTicket && !verifyTicketAccess($trackTicket, $trackEmail)) {
         $trackTicket = null;
     }
 }
@@ -99,13 +102,17 @@ if ($trackTicket) {
     $chatPreview = getTicketReplies((int) $trackTicket['id']);
 }
 
-renderLegalPublicPageStart('Support Desk', 'Ticket system — categories, generation, tracking, priority, teams, and chat.', 'support-desk');
+$pageTitle = 'Support Desk | CYBEORCH Labs Help & Ticket System';
+$metaDescription = 'Get help from CYBEORCH Labs support. Create tickets, track status, set priority, and contact the team for platform, training, and service enquiries.';
+$canonicalUrl = 'https://cybeorch.com/supportdesk.php';
+renderLegalPublicPageStart('', '', 'support-desk');
 renderSupportDeskStyles();
 ?>
 
 <header class="page-hero">
   <div class="container">
     <h1>Support <span class="accent">Desk</span></h1>
+    <div class="divider mx-auto"></div>
     <p>Create tickets, track status, set priority, get assigned to a team, and chat with support.</p>
   </div>
 </header>
@@ -194,7 +201,7 @@ renderSupportDeskStyles();
               <input type="text" name="ticket_no" class="form-control" required placeholder="TKT-..." style="text-transform:uppercase"
                 value="<?= htmlspecialchars($_GET['ticket'] ?? $_POST['ticket_no'] ?? '') ?>"></div>
             <div class="mb-2"><label class="form-label">Email *</label>
-              <input type="email" name="email" class="form-control" required value="<?= htmlspecialchars($prefillEmail) ?>"></div>
+              <input type="email" name="email" class="form-control" required value="<?= htmlspecialchars($_GET['email'] ?? $prefillEmail) ?>"></div>
             <button type="submit" class="btn-sd"><i class="fas fa-search me-2"></i>Track Status</button>
           </form>
           <?php if ($trackTicket): ?>

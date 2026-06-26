@@ -4,7 +4,9 @@ require_once __DIR__ . '/includes/public-enquiry.php';
 startSession();
 
 $navActive = 'services';
-$pageTitle = 'Start Your Project';
+$pageTitle = 'Start Your Project | Web, Mobile & Blockchain Development – CYBEORCH Labs';
+$metaDescription = 'Tell CYBEORCH Labs about your web, mobile, blockchain, AI, or cybersecurity project. Our experts will help you plan secure, scalable digital solutions.';
+$canonicalUrl = 'https://cybeorch.com/start-project.php';
 $fixedSubject = 'Start Your Project';
 
 handlePublicEnquiryPost('start-project.php', $fixedSubject, [
@@ -57,8 +59,7 @@ $howItWorksSteps = [
 <head>
 <meta charset="UTF-8">
 <?php renderStandardViewport(); ?>
-<title><?= htmlspecialchars($pageTitle) ?> &ndash; CYBEORCH</title>
-<meta name="description" content="Tell us about your project. CYBEORCH experts will help you build secure, scalable digital solutions.">
+<?php renderPublicSeoMeta(); ?>
 <?php renderPublicPageHead(); renderPublicEnquiryStyles(); ?>
 </head>
 <body>
@@ -72,12 +73,11 @@ $howItWorksSteps = [
   </div>
 </header>
 
-<main class="section pt-0">
+<main class="section pt-0" id="main-content">
   <div class="container">
     <div class="row g-5 align-items-start">
       <div class="col-lg-5">
         <h2 class="section-title">How It <span class="accent">Works</span></h2>
-        <div class="divider"></div>
         <p style="color:var(--cyber-muted);font-size:.92rem;line-height:1.7;margin-bottom:1.5rem">From idea to launch — a simple, transparent process for startups, SMEs, and enterprises.</p>
         <ul class="step-list">
           <?php foreach ($howItWorksSteps as $i => $step): ?>
@@ -92,14 +92,13 @@ $howItWorksSteps = [
         </ul>
         <div class="info-card info-card-cta mt-4">
           <div class="info-card-cta-label">Need quick advice first?</div>
-          <a href="<?= url('book-consulting.php') ?>" class="btn-outline-cyber"><i class="fas fa-calendar-check me-2"></i>Book Consulting</a>
+          <a href="<?= url('book-consulting.php') ?>" class="btn-outline-cyber"><i class="fas fa-calendar-check me-2"></i>Book a Consultation</a>
         </div>
       </div>
 
       <div class="col-lg-7">
         <div class="enquiry-form">
           <h2 class="section-title" style="font-size:1.5rem">Project <span class="accent">Brief</span></h2>
-          <div class="divider"></div>
           <?= showFlash() ?>
           <form method="POST" action="<?= url('start-project.php') ?>">
             <input type="hidden" name="csrf_token" value="<?= generateCSRF() ?>">
